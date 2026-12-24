@@ -1,3 +1,4 @@
+import { expandOccurrences } from './quranDataFormat';
 import { SURAHS_DATA } from '../data/surahsData';
 import { JUZ_DATA } from '../data/juzData';
 import { QURAN_LETTERS_STATISTICS, QuranLetterStatistic } from '../data/quranStatisticsData';
@@ -102,7 +103,7 @@ export async function loadWordOccurrences(): Promise<Record<string, WordOccurren
     try {
       const res = await fetch(`${getBasePath()}data/wordOccurrences.json`);
       if (res.ok) {
-        wordOccurrencesCache = await res.json();
+        wordOccurrencesCache = expandOccurrences(await res.json());
         return wordOccurrencesCache;
       }
     } catch (err) {

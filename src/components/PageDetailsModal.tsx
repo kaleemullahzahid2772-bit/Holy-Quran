@@ -337,7 +337,7 @@ export const PageDetailsModal: React.FC<PageDetailsModalProps> = ({
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400 dark:text-gray-500 pt-1 text-center">
             <Database size={13} className="text-emerald-600 dark:text-emerald-400" />
             <span>
-              تمام اعداد و شمار پورے مصحف کے مستند ۱۶ سطری ڈیجیٹل ڈیٹاسیٹ سے لائیو اور مصدقہ ہیں۔
+              تمام اعداد و شمار پورے مصحف کے مستند ۱۵ سطری ڈیجیٹل ڈیٹاسیٹ سے لائیو اور مصدقہ ہیں۔
             </span>
           </div>
         </div>

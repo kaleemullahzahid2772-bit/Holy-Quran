@@ -58,7 +58,7 @@ export const QuranMarginalPanel: React.FC<QuranMarginalPanelProps> = ({
                   {item.word}
                 </span>
                 <span className="text-[10px] font-mushaf text-amber-800 dark:text-gold-400 bg-amber-100/60 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded">
-                  آية {item.ayahNumber.toLocaleString('ar-EG')}
+                  آية <span className="mushaf-num">{item.ayahNumber.toLocaleString('ar-EG')}</span>
                 </span>
               </div>
               <div className="text-xs text-emerald-950 dark:text-emerald-200 font-mushaf font-semibold mt-1 leading-snug">
@@ -102,7 +102,7 @@ export const QuranMarginalPanel: React.FC<QuranMarginalPanelProps> = ({
                     {item.word}
                   </span>
                   <span className="text-[10px] text-amber-700 dark:text-amber-400 font-mushaf font-bold">
-                    آية {item.ayahNumber.toLocaleString('ar-EG')}
+                    آية <span className="mushaf-num">{item.ayahNumber.toLocaleString('ar-EG')}</span>
                   </span>
                 </div>
                 <div className="text-xs text-gray-800 dark:text-gray-200 font-mushaf mt-0.5">

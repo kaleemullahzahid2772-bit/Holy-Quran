@@ -81,6 +81,8 @@ export interface QuranWordData {
   };
   page?: number;
   line?: number;
+  /** Glyph of this word in the Madinah Mushaf font of its page */
+  glyph?: string;
   isAyahMarker?: boolean;
   markerText?: string;
   subjectId?: ThematicSubjectId;
@@ -98,6 +100,11 @@ export interface QuranLineData {
   revelationType?: string;
   includeBismillah?: boolean;
   subjectId?: ThematicSubjectId;
+  /** Basmala glyphs */
+  glyph?: string;
+  /** Natural width of the line in em */
+  width?: number;
+  centered?: boolean;
   words: QuranWordData[];
 }
 

@@ -77,7 +77,7 @@ export const TajweedLegendModal: React.FC<TajweedLegendModalProps> = ({ isOpen, 
         {/* Footer */}
         <div className="px-6 py-3 bg-gray-50 dark:bg-gray-800/80 border-t border-gray-100 dark:border-gray-800 text-center">
           <p className="text-[11px] text-gray-500 dark:text-gray-400">
-            یہ رنگین تجویدی علامتیں اصل مطبوعہ ۱۶ سطری نسخے کے عین مطابق ہیں۔
+            تجویدی قواعد کی رنگین علامتیں
           </p>
         </div>
       </div>

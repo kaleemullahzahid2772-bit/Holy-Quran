@@ -125,7 +125,7 @@ export const PageStatisticsPanel: React.FC<PageStatisticsPanelProps> = ({
           <div className="flex items-center justify-center gap-1.5 text-[10px] text-gray-400 dark:text-gray-500 mt-2.5 text-center">
             <Database size={12} className="text-emerald-600 dark:text-emerald-400" />
             <span>
-              تمام اعداد و شمار پورے مصحف کے تصدیق شدہ 16-سطری ڈیجیٹل ڈیٹا سیٹ سے براہ راست شمار کیے گئے ہیں۔
+              تمام اعداد و شمار پورے مصحف کے تصدیق شدہ ۱۵ سطری ڈیجیٹل ڈیٹا سیٹ سے براہ راست شمار کیے گئے ہیں۔
             </span>
           </div>
         </div>

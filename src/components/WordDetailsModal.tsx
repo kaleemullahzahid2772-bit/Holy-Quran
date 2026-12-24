@@ -34,6 +34,9 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
   const [loadingTranslation, setLoadingTranslation] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<'occurrences' | 'details'>('occurrences');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [visibleCount, setVisibleCount] = useState<number>(100);
+
+  useEffect(() => setVisibleCount(100), [word, searchQuery]);
 
   useEffect(() => {
     if (!word) {
@@ -308,9 +311,9 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
                   تمام قرآنی مقامات لوڈ ہو رہے ہیں...
                 </div>
               ) : filteredOccurrences.length > 0 ? (
-                filteredOccurrences.map((occ: WordOccurrenceInstance, idx: number) => {
+                filteredOccurrences.slice(0, visibleCount).map((occ: WordOccurrenceInstance, idx: number) => {
                   const juz = getJuzForPage(occ.page);
-                  const isCurrent = word.page === occ.page && word.line === occ.line;
+                  const isCurrent = word.surah === occ.surah && word.ayah === occ.ayah && word.position === occ.position;
 
                   return (
                     <div
@@ -380,6 +383,14 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
                 <div className="py-8 text-center text-xs text-gray-400">
                   اس تلاش کے مطابق کوئی مقام نہیں ملا۔
                 </div>
+              )}
+              {!loadingOccurrences && filteredOccurrences.length > visibleCount && (
+                <button
+                  onClick={() => setVisibleCount((n) => n + 200)}
+                  className="w-full py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 text-xs font-bold"
+                >
+                  مزید مقامات دکھائیں ({filteredOccurrences.length - visibleCount} باقی)
+                </button>
               )}
             </div>
           </div>

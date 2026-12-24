@@ -11,7 +11,6 @@ import {
   Eye,
   Maximize2,
   Minimize2,
-  FileText,
   BookOpen,
   BarChart2,
   Search
@@ -24,6 +23,7 @@ import { NavigationModal } from './NavigationModal';
 import { PageDetailsModal } from './PageDetailsModal';
 import { DesktopSidebar } from './DesktopSidebar';
 import { QuranPage } from './QuranPage';
+import { preloadPageFont } from '../services/mushafFont';
 import { QuranPageData, QuranWordData, PageStatistics, Bookmark, AppSettings } from '../types/quran';
 
 interface QuranReaderProps {
@@ -66,8 +66,8 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [detailsPageNumber, setDetailsPageNumber] = useState<number>(currentPage);
 
-  // Determine Pair of Pages for Desktop Dual-Page Mode (16-line Mushaf spread)
-  // Page 1 is introductory cover. For pages 2-559:
+  // Determine Pair of Pages for Desktop Dual-Page Mode 
+  // Page 1 is introductory cover. For pages 2-604:
   // Even pages (2, 4, 6...) are Right-Hand pages in Arabic RTL
   // Odd pages (3, 5, 7...) are Left-Hand pages in Arabic RTL
   const rightPageNumber = currentPage === 1 ? 1 : (currentPage % 2 === 0 ? currentPage : currentPage - 1);
@@ -81,10 +81,6 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
   const [modalStatistics, setModalStatistics] = useState<PageStatistics | null>(null);
   const [loadingPage, setLoadingPage] = useState<boolean>(true);
   
-  // Optional Reference Scan Comparison Toggle
-  const [showPdfReference, setShowPdfReference] = useState<boolean>(false);
-  const [refImageLoaded, setRefImageLoaded] = useState<boolean>(false);
-
   // Sync statistics specifically for detailsPageNumber when PageDetailsModal is open
   useEffect(() => {
     if (isPageDetailsModalOpen && detailsPageNumber) {
@@ -105,13 +101,11 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
   const leftSurah = leftPageNumber ? QuranDataService.getSurahForPage(leftPageNumber) : null;
   const juz = QuranDataService.getJuzForPage(activePageForSurah);
   const leftJuz = leftPageNumber ? QuranDataService.getJuzForPage(leftPageNumber) : null;
-  const refImagePath = QuranDataService.getPageImagePath(currentPage);
 
   // Load Digital Page Data and Page Statistics whenever page or viewMode changes
   useEffect(() => {
     let isCancelled = false;
     setLoadingPage(true);
-    setRefImageLoaded(false);
 
     setIsBookmarked(QuranDataService.isPageBookmarked(currentPage));
     QuranDataService.saveReadingProgress(currentPage);
@@ -167,13 +161,11 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
     }
 
     // Preload next and previous pages for instant transitions
-    if (currentPage < 558) {
-      QuranDataService.getPageData(currentPage + 1).catch(() => {});
-      QuranDataService.getPageData(currentPage + 2).catch(() => {});
-    }
-    if (currentPage > 2) {
-      QuranDataService.getPageData(currentPage - 1).catch(() => {});
-      QuranDataService.getPageData(currentPage - 2).catch(() => {});
+    for (const p of [currentPage + 1, currentPage + 2, currentPage + 3, currentPage - 1, currentPage - 2]) {
+      if (p >= 1 && p <= 604) {
+        QuranDataService.getPageData(p).catch(() => {});
+        preloadPageFont(p);
+      }
     }
 
     return () => {
@@ -301,7 +293,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
     }
   };
 
-  // Word selection handler from Digital 16-line page
+  // Word selection handler from the mushaf page
   const handleSelectWord = (word: QuranWordData) => {
     setSelectedWord(word);
   };
@@ -395,19 +387,6 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                 <Compass size={18} />
               </button>
 
-              {/* Optional PDF Reference comparison toggle (tablet/desktop only) */}
-              <button
-                onClick={() => setShowPdfReference((prev) => !prev)}
-                className={`hidden md:flex p-2 rounded-xl transition-colors ${
-                  showPdfReference
-                    ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
-                    : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'
-                }`}
-                title={showPdfReference ? 'ڈیجیٹل متن پر واپس آئیں' : 'ریفرنس پی ڈی ایف چیک کریں'}
-              >
-                <FileText size={17} />
-              </button>
-
               {/* Quran Universal Search */}
               {onOpenSearch && (
                 <button
@@ -480,20 +459,6 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
           </div>
         )}
 
-        {/* Mode Indicator Banner (when PDF reference toggle is active) */}
-        {showPdfReference && (
-          <div className="mb-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/60 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-medium flex items-center gap-1.5 animate-fade-in">
-            <FileText size={14} />
-            <span>ریفرنس ویو: اصل Quran.pdf کا اسکین موازنہ کے لیے</span>
-            <button
-              onClick={() => setShowPdfReference(false)}
-              className="underline text-amber-800 dark:text-amber-300 ml-1 font-bold"
-            >
-              (ڈیجیٹل متن پر واپس جائیں)
-            </button>
-          </div>
-        )}
-
         {/* Quran Reading Container with Zoom */}
         <div
           className={`w-full ${
@@ -508,28 +473,11 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                 صفحہ {currentPage} لوڈ ہو رہا ہے...
               </div>
               <div className="text-xs text-gray-400 mt-1 font-sans">
-                Authentic 16-Line Tajweed Engine
+                مصحف المدینہ النبویہ
               </div>
             </div>
-          ) : showPdfReference ? (
-            /* Reference PDF Comparison Scan */
-            <div className="relative rounded-xl overflow-hidden shadow-2xl bg-white border border-gray-200 max-w-[780px] mx-auto">
-              <img
-                src={refImagePath}
-                alt={`Reference PDF Page ${currentPage}`}
-                onLoad={() => setRefImageLoaded(true)}
-                className={`w-full h-auto object-contain transition-opacity duration-300 ${
-                  refImageLoaded ? 'opacity-100' : 'opacity-0 min-h-[500px]'
-                }`}
-              />
-              {!refImageLoaded && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-100 min-h-[500px]">
-                  <span className="text-xs text-gray-500">ریفرنس اسکین لوڈ ہو رہا ہے...</span>
-                </div>
-              )}
-            </div>
           ) : pageData?.isQuranText ? (
-            /* Authentic Digital 16-Line Tajweed Mushaf */
+            /* Madinah Mushaf, 15 lines */
             viewMode === 'dual' && leftPageNumber && leftPageData?.isQuranText ? (
               /* Desktop Two-Page Book Spread (Right Page + Open Spine + Left Page) */
               <div
@@ -537,7 +485,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                 dir="rtl"
               >
                 {/* Right Page (Earlier Page in RTL, e.g. Page 2) */}
-                <div className="w-full lg:flex-1 max-w-[500px] flex flex-col">
+                <div className="w-full lg:flex-1 max-w-[600px] flex flex-col">
                   <QuranPage
                     pageData={pageData}
                     pageNumber={rightPageNumber}
@@ -565,7 +513,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
                 {/* Left Page (Next Page in RTL, e.g. Page 3) */}
                 {leftPageNumber && (
-                  <div className="w-full lg:flex-1 max-w-[500px] flex flex-col">
+                  <div className="w-full lg:flex-1 max-w-[600px] flex flex-col">
                     <QuranPage
                       pageData={leftPageData}
                       pageNumber={leftPageNumber}
@@ -605,45 +553,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               />
             )
           ) : (
-            /* Introductory / Title / Index / Khatm Pages (e.g. Page 1 or 550-559) */
-            <div className="p-8 my-4 rounded-2xl bg-[#fffefc] dark:bg-emerald-950/80 border-2 border-gold-500/50 shadow-xl text-center">
-              <div className="max-w-md mx-auto py-6">
-                <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-900/60 flex items-center justify-center text-emerald-800 dark:text-emerald-200 mb-4 shadow-sm">
-                  <Compass size={32} />
-                </div>
-                <h3 className="text-xl font-bold font-quran text-gray-900 dark:text-gold-200 mb-2">
-                  {currentPage === 1 ? 'قرآنِ مجید ۱۶ سطری تجویدی مصحف' : `صفحہ ${currentPage} - دعائے ختم القرآن و قواعد`}
-                </h3>
-                <p className="text-xs text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
-                  {currentPage === 1
-                    ? 'یہ مصحفِ مبارک کا افتتاحی سرورق ہے۔ تلاوت کا آغاز سورۃ الفاتحہ (صفحہ ۲) سے کریں۔'
-                    : 'اس صفحہ پر دعائے ختم القرآن، تجوید کے قواعد اور فہرست موجود ہے۔ آپ ریفرنس اسکین بھی ملاحظہ کر سکتے ہیں۔'}
-                </p>
-                <div className="flex items-center justify-center gap-3">
-                  {currentPage === 1 ? (
-                    <button
-                      onClick={() => onPageChange(2)}
-                      className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-sm shadow-md transition-all active:scale-95"
-                    >
-                      سورۃ الفاتحہ شروع کریں (صفحہ ۲)
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => onPageChange(currentPage - 1)}
-                      className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-sm shadow-md transition-all active:scale-95"
-                    >
-                      پچھلا صفحہ (صفحہ {currentPage - 1})
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setShowPdfReference(true)}
-                    className="px-4 py-2.5 bg-amber-50 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 rounded-xl font-medium text-xs transition-colors"
-                  >
-                    ریفرنس پی ڈی ایف دیکھیں
-                  </button>
-                </div>
-              </div>
-            </div>
+            <div className="p-12 text-center text-sm text-gray-500">صفحہ {currentPage} لوڈ نہیں ہو سکا۔</div>
           )}
         </div>
       </main>

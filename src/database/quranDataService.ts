@@ -13,6 +13,7 @@ import {
   ThematicSubject
 } from '../types/quran';
 import { SURAHS_DATA } from '../data/surahsData';
+import { expandPage, expandOccurrences } from '../services/quranDataFormat';
 import { JUZ_DATA } from '../data/juzData';
 import { QURAN_WORD_DICTIONARY } from '../data/quranWordDictionary';
 import PAGE_THEMATIC_DATA_JSON from '../data/pageThematicData.json';
@@ -71,7 +72,8 @@ export class QuranDataService {
     if (cachedPage && cachedPage.lines) {
       // Check if page lines declare a surah title
       for (const line of cachedPage.lines) {
-        if (line.isHeader && line.headerType === 'surah_title' && line.surahNumber) {
+        // (a title printed on the last line belongs to the next page's text)
+        if (line.isHeader && line.headerType === 'surah_title' && line.surahNumber && line !== cachedPage.lines[cachedPage.lines.length - 1]) {
           const found = SURAHS_DATA.find(s => s.number === line.surahNumber);
           if (found) return found;
         }
@@ -98,15 +100,6 @@ export class QuranDataService {
   }
 
   /**
-   * Get reference page scan image path for comparison view
-   */
-  static getPageImagePath(pageNumber: number): string {
-    const clamped = Math.max(1, Math.min(604, pageNumber));
-    const pStr = String(clamped).padStart(3, '0');
-    return `${getBasePath()}pages/page_${pStr}.jpg`;
-  }
-
-  /**
    * Load structured 15-line Page Data with caching
    */
   static async getPageData(pageNumber: number): Promise<QuranPageData> {
@@ -119,7 +112,7 @@ export class QuranDataService {
     try {
       const res = await fetch(`${getBasePath()}data/pages/page_${pStr}.json`);
       if (!res.ok) throw new Error(`Failed to load page ${clamped}`);
-      const data: QuranPageData = await res.json();
+      const data: QuranPageData = expandPage(await res.json());
 
       // Normalize words to guarantee clean, authentic font rendering with zero dotted circles
       if (data && data.lines) {
@@ -254,10 +247,8 @@ export class QuranDataService {
       for (const w of line.words) {
         if (w.isAyahMarker) continue;
         stats.totalWords++;
-        if (w.characters && Array.isArray(w.characters)) {
-          stats.totalLetters += w.characters.length;
-        }
         if (w.diacritics) {
+          stats.totalLetters += w.diacritics.letters || 0;
           stats.countFatha += w.diacritics.fatha || 0;
           stats.countKasra += w.diacritics.kasra || 0;
           stats.countDamma += w.diacritics.damma || 0;
@@ -337,7 +328,7 @@ export class QuranDataService {
       try {
         const res = await fetch(`${getBasePath()}data/wordOccurrences.json`);
         if (res.ok) {
-          wordOccurrencesCache = await res.json();
+          wordOccurrencesCache = expandOccurrences(await res.json());
         }
       } catch (e) {
         console.error('Failed to load word occurrences index:', e);

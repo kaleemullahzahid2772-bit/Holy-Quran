@@ -104,7 +104,7 @@ export const DesktopNavbar: React.FC<DesktopNavbarProps> = ({
                 القرآن الكريم
               </div>
               <div className="text-[11px] text-gray-500 dark:text-emerald-300/80 font-sans">
-                ۱۶ سطری رنگین تجویدی مصحف (Desktop)
+                ۱۵ سطری مصحفِ مدینہ
               </div>
             </div>
           </button>

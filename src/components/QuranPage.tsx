@@ -6,6 +6,7 @@ import { QuranMarginalPanel } from './QuranMarginalPanel';
 import { QuranDataService } from '../database/quranDataService';
 import { THEMATIC_SUBJECTS } from '../data/quranThematicData';
 import { toArabicNumerals } from './QuranWord';
+import { pageFontFamily, useMushafFont } from '../services/mushafFont';
 
 interface QuranPageProps {
   pageData: QuranPageData;
@@ -34,6 +35,7 @@ export const QuranPage: React.FC<QuranPageProps> = React.memo(({
   isDualMode = false,
 }) => {
   const [isMobileVocabOpen, setIsMobileVocabOpen] = useState(false);
+  const fontState = useMushafFont(pageData?.pageNumber ?? pageNumber);
 
   // Derive verified Surah and Juz for this exact page
   const resolvedSurah = useMemo(() => {
@@ -82,59 +84,47 @@ export const QuranPage: React.FC<QuranPageProps> = React.memo(({
         </div>
       )}
 
-      {/* Main Authentic Mushaf Page Container with Standardized Aspect Ratio & Height */}
-      <div className={`w-full ${isDualMode ? 'max-w-[500px]' : 'max-w-[540px]'} h-full flex flex-col justify-between p-0.5 sm:p-1.5 md:p-2 bg-[#fdfbf7] dark:bg-[#031d16] rounded-xl sm:rounded-2xl shadow-xl border border-[#c59d43]/70 select-none animate-fade-in box-border order-2`}>
-        {/* Outer Traditional Islamic Double Border */}
-        <div className="h-full flex flex-col justify-between p-0.5 sm:p-1 md:p-1.5 rounded-lg sm:rounded-xl border border-[#b88c3a] bg-[#fffefc] dark:bg-[#021812] shadow-inner box-border overflow-hidden flex-grow">
-          {/* Inner Ornamental Border with Gold Framing */}
-          <div className="h-full flex flex-col justify-between px-1 py-1 sm:px-2 sm:py-1.5 md:px-2.5 md:py-2 rounded-md sm:rounded-lg border border-[#c59d43]/50 relative overflow-hidden box-border flex-grow">
-            
-            {/* Top Mushaf Header (Surah name, Page Number, Juz) */}
-            <div className="flex items-center justify-between pb-1 mb-1 border-b sm:border-b-2 border-[#c59d43]/40 text-xs sm:text-sm font-mushaf select-none shrink-0">
-              {/* Right: Surah Name */}
-              <div className="flex items-center gap-1">
-                <span className="font-mushaf font-bold text-xs sm:text-sm md:text-base text-[#111827] dark:text-gold-200">
-                  {resolvedSurah ? `سُورَةُ ${resolvedSurah.nameArabic}` : ''}
-                </span>
+      {/* Madinah Mushaf page */}
+      <div className={`w-full ${isDualMode ? 'max-w-[600px]' : 'max-w-[640px]'} flex flex-col select-none animate-fade-in box-border order-2 min-w-0`}>
+        <article className="mushaf-frame" dir="rtl" aria-label={`صفحہ ${pageNumber}`}>
+          <div className="mushaf-frame-inner">
+            <div className="mushaf-text">
+              <div className="mushaf-running pb-1">
+                <span>{resolvedJuz && <>الجُزْءُ <span className="mushaf-num">{toArabicNumerals(resolvedJuz.number)}</span></>}</span>
+                <span>{resolvedSurah ? `سُورَةُ ${resolvedSurah.nameArabic}` : ''}</span>
               </div>
 
-              {/* Center: Traditional Page Number */}
-              <div className="flex items-center gap-0.5 sm:gap-1 px-2.5 py-0.5 rounded-full bg-[#fbf6ea] dark:bg-emerald-950/80 border border-[#c59d43]/60 text-xs sm:text-sm font-bold font-mushaf text-[#b45309] dark:text-gold-300 shadow-2xs">
-                <span>ـ</span>
-                <span className="font-bold">{pageNumberArabic}</span>
-                <span>ـ</span>
-              </div>
-
-              {/* Left: Juz / Para Name */}
-              <div className="flex items-center gap-1">
-                <span className="font-mushaf font-bold text-xs sm:text-sm md:text-base text-[#111827] dark:text-gold-200">
-                  {resolvedJuz ? `الجُزْءُ ${toArabicNumerals(resolvedJuz.number)}` : ''}
-                </span>
-              </div>
-            </div>
-
-            {/* 15-Line Reading Grid with Standardized Height Across All Pages */}
-            <div className="flex flex-col justify-between flex-grow gap-y-0.5 sm:gap-y-1 py-1 w-full max-w-full overflow-hidden">
-              {pageData?.lines && pageData.lines.length > 0 ? (
-                pageData.lines.map((line) => (
+              <div
+                className="mushaf-lines"
+                style={{
+                  fontFamily:
+                    fontState === 'ready' ? pageFontFamily(pageData.pageNumber) : "'KFGQPC HAFS Uthmanic Script', serif",
+                  visibility: fontState === 'loading' ? 'hidden' : 'visible',
+                }}
+              >
+                {(pageData?.lines || []).map((line) => (
                   <QuranLine
                     key={line.lineNumber}
                     line={line}
                     onSelectWord={onSelectWord}
                     selectedWordId={selectedWordId}
                     showThematicColors={showThematicColors}
+                    useGlyph={fontState !== 'failed'}
                   />
-                ))
-              ) : (
-                <div className="flex-1 flex items-center justify-center text-xs text-gray-400 py-12">
-                  صفحہ کا متن لوڈ ہو رہا ہے...
-                </div>
-              )}
-            </div>
+                ))}
+              </div>
 
-            {/* Bottom Section: Standardized Thematic Subject Legend Box */}
-            <div className="min-h-[52px] max-h-[62px] flex items-center mt-1 pt-1 sm:mt-1.5 sm:pt-1.5 border-t sm:border-t-2 border-[#c59d43]/40 shrink-0 overflow-y-auto">
-              {showThematicColors && subjects.length > 0 ? (
+              <div className="mushaf-running justify-center pt-1" style={{ justifyContent: 'center' }}>
+                <span className="mushaf-num">{pageNumberArabic}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        {/* Subjects of this page and the details button, outside the mushaf text */}
+        <div className="flex items-center gap-2 mt-2 px-1" dir="rtl">
+          <div className="flex-1 min-w-0">
+            {showThematicColors && subjects.length > 0 && (
                 <div className="w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-1 sm:gap-2" dir="rtl">
                   {/* Ornate Emblem Badge */}
                   <div className="px-2 py-0.5 rounded-lg bg-gradient-to-r from-[#d4af37]/20 via-[#c59d43]/30 to-[#d4af37]/20 border border-[#c59d43]/60 flex items-center justify-center shrink-0 shadow-2xs">
@@ -163,17 +153,17 @@ export const QuranPage: React.FC<QuranPageProps> = React.memo(({
                             >
                               {idx + 1}
                             </span>
-                            <span className="font-mushaf font-bold text-[10px] sm:text-xs text-[#111827] dark:text-emerald-100 truncate">
+                            <span className="font-mushaf font-bold text-[10px] sm:text-xs text-[#111827] truncate">
                               {s.titleArabic}
                             </span>
-                            <span className="hidden lg:inline text-[9px] sm:text-[10px] text-gray-600 dark:text-gray-300 font-sans truncate">
+                            <span className="hidden lg:inline text-[9px] sm:text-[10px] text-gray-600 font-sans truncate">
                               ({s.titleUrdu})
                             </span>
                           </div>
 
                           <div className="flex items-center gap-1 shrink-0">
-                            <span className="px-1.5 py-0.2 rounded bg-white/80 dark:bg-black/40 text-[9px] sm:text-[10px] font-bold font-mushaf text-[#2b2b2b] dark:text-gray-200 border border-gold-400/30 whitespace-nowrap">
-                              الآيات {toArabicNumerals(s.fromAyah)}{s.fromAyah !== s.toAyah ? `-${toArabicNumerals(s.toAyah)}` : ''}
+                            <span className="px-1.5 py-0.2 rounded bg-white/80 text-[9px] sm:text-[10px] font-bold font-mushaf text-[#2b2b2b] border border-gold-400/30 whitespace-nowrap">
+                              الآيات <span className="mushaf-num">{toArabicNumerals(s.fromAyah)}{s.fromAyah !== s.toAyah ? `–${toArabicNumerals(s.toAyah)}` : ''}</span>
                             </span>
                           </div>
                         </div>
@@ -181,28 +171,9 @@ export const QuranPage: React.FC<QuranPageProps> = React.memo(({
                     })}
                   </div>
                 </div>
-              ) : (
-                <div className="w-full flex items-center justify-center py-1 opacity-40">
-                  <span className="text-[10px] text-gray-400 font-mushaf">مصحف المدينة النبوية</span>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Margin (Publisher imprint, central page number, details button) */}
-            <div className="pt-1 mt-1 sm:pt-1 sm:mt-1 border-t border-[#c59d43]/30 flex items-center justify-between text-[10px] sm:text-[11px] text-gray-500 dark:text-gray-400 font-sans shrink-0">
-              <span className="hidden sm:inline text-[#8c6b2d] dark:text-gold-300 font-bold font-mushaf text-xs">
-                مصحف دار الفجر الإسلامي (التفصيل الموضوعي)
-              </span>
-              
-              {/* Central Traditional Page Number */}
-              <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#fbf6ea] dark:bg-emerald-950/80 border border-[#c59d43]/60 text-xs font-bold font-mushaf text-[#b45309] dark:text-gold-200">
-                <span>ـ</span>
-                <span className="text-xs sm:text-sm">{pageNumberArabic}</span>
-                <span>ـ</span>
-              </div>
-
-              {/* Page Details Button */}
-              {onOpenPageDetails ? (
+            )}
+          </div>
+          {onOpenPageDetails && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -215,22 +186,19 @@ export const QuranPage: React.FC<QuranPageProps> = React.memo(({
                   <BarChart2 size={11} className="text-gold-200" />
                   <span>تفصیلات</span>
                 </button>
-              ) : (
-                <span className="text-[10px] text-gray-400">صفحہ {pageNumber}</span>
-              )}
-            </div>
-
-          </div>
+          )}
         </div>
 
         {/* Mobile / Tablet Marginal Vocabulary Collapsible Sheet */}
         {showMarginalVocabulary && vocabulary.length > 0 && (
+          <div className={isDualMode ? '' : 'xl:hidden'}>
           <QuranMarginalPanel
             vocabulary={vocabulary}
             pageNumber={pageNumber}
             isOpenMobile={isMobileVocabOpen}
             onToggleMobile={() => setIsMobileVocabOpen(prev => !prev)}
           />
+          </div>
         )}
       </div>
 

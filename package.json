@@ -1,7 +1,7 @@
 {
   "name": "holy-quran-app",
   "version": "1.0.0",
-  "description": "Premium 16-Line Indo-Pak Tajweed Quran Reader & Analysis App",
+  "description": "Premium 15-Line Madinah Quran Reader & Analysis App",
   "type": "module",
   "scripts": {
     "dev": "vite",
