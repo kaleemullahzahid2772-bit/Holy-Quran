@@ -262,3 +262,6 @@
 .dark .mushaf-line.has-theme, .dark .has-theme > .is-tinted { background-color: color-mix(in srgb, var(--subject, transparent) 15%, transparent); }
 /* The Hafs font draws digits as verse medallions, so plain numbers use another face */
 .mushaf-num { font-family: 'Scheherazade New', 'Amiri', serif; font-size: 1.15em; font-weight: 400; }
+
+/* Room for the home indicator when the app is installed on a phone */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }

@@ -11,6 +11,7 @@ import { TajweedLegendModal } from './components/TajweedLegendModal';
 import { QuranStatsModal } from './components/QuranStatsModal';
 import { SearchModal } from './components/SearchModal';
 import { QuranDataService } from './database/quranDataService';
+import { PwaNotice } from './components/PwaNotice';
 import { AppSettings, Bookmark, ReadingProgress } from './types/quran';
 
 export function App() {
@@ -209,6 +210,9 @@ export function App() {
           handleOpenQuran(page);
         }}
       />
+
+      {/* Install and update notices */}
+      <PwaNotice showInstall={activeTab === 'home'} />
 
       {/* Bottom Navigation (Always accessible unless distraction-free in Quran reader) */}
       <BottomNav

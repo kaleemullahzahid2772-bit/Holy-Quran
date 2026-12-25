@@ -1,6 +1,7 @@
 import React from 'react';
 import { Settings as SettingsIcon, Moon, Sun, Sparkles, BookOpen, Database, ShieldCheck, Palette, BookMarked, Eye } from 'lucide-react';
 import { AppSettings } from '../types/quran';
+import { PwaCard } from './PwaCard';
 
 interface SettingsScreenProps {
   settings: AppSettings;
@@ -158,6 +159,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Install and offline use */}
+        <PwaCard />
 
         {/* Database Architecture Status */}
         <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">

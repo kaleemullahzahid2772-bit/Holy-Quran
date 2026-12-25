@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "القرآن الكريم - مصحفِ مدینہ",
+  "short_name": "القرآن الكريم",
+  "description": "۱۵ سطری مصحفِ مدینہ: ہر لفظ پر کلک سے ترجمہ، تکرار اور تفصیل",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffdf6",
+  "theme_color": "#064e3b",
+  "categories": ["books", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

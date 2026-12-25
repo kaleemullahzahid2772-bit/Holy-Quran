@@ -576,15 +576,15 @@ function cleanArabicForMatch(text: string): string {
       }
     }
 
+    // Not remembered, so the full translation is tried again next time
     if (fallback) {
-      wordTranslationCache[cacheKey] = fallback;
       return fallback;
     }
 
     // Default if not in dictionary and network failed
     return {
-      urdu: 'معنی برائے کلمہ قرآنی',
-      english: 'Quranic word translation',
+      urdu: 'ترجمہ دیکھنے کے لیے انٹرنیٹ درکار ہے',
+      english: 'Connect to the internet to see the translation',
     };
   }
 }
