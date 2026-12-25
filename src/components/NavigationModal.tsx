@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useModal } from '../services/backStack';
 import { X, Search, BookOpen, Compass } from 'lucide-react';
 import { SURAHS_DATA } from '../data/surahsData';
 import { JUZ_DATA } from '../data/juzData';
@@ -7,7 +8,7 @@ interface NavigationModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectPage: (page: number) => void;
-  initialTab?: 'surahs' | 'juz';
+  initialTab?: 'surahs' | 'juz' | 'page';
   currentPage: number;
 }
 
@@ -18,8 +19,30 @@ export const NavigationModal: React.FC<NavigationModalProps> = ({
   initialTab = 'surahs',
   currentPage,
 }) => {
-  const [activeTab, setActiveTab] = useState<'surahs' | 'juz'>(initialTab);
+  useModal(isOpen, onClose);
+  const [activeTab, setActiveTab] = useState<'surahs' | 'juz' | 'page'>(initialTab);
   const [searchQuery, setSearchQuery] = useState('');
+  const [pageText, setPageText] = useState('');
+  const currentRow = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setActiveTab(initialTab);
+    setSearchQuery('');
+    setPageText('');
+  }, [isOpen, initialTab]);
+
+  // Start the list at the surah or juz being read
+  useEffect(() => {
+    if (isOpen) currentRow.current?.scrollIntoView({ block: 'center' });
+  }, [isOpen, activeTab]);
+
+  // Accepts 255, ۲۵۵ and ٢٥٥
+  const pageNumber = parseInt(
+    pageText.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)),
+    10
+  );
+  const pageOk = pageNumber >= 1 && pageNumber <= 604;
 
   if (!isOpen) return null;
 
@@ -37,8 +60,8 @@ export const NavigationModal: React.FC<NavigationModalProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in select-none" dir="rtl">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 flex flex-col max-h-[85vh] overflow-hidden">
+    <div onClick={(e) => e.target === e.currentTarget && onClose()} className="m-sheet fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in select-none" dir="rtl">
+      <div className="m-panel bg-white dark:bg-gray-900 w-full max-w-lg rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 flex flex-col max-h-[85vh] overflow-hidden">
         
         {/* Modal Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
@@ -48,7 +71,7 @@ export const NavigationModal: React.FC<NavigationModalProps> = ({
             </div>
             <div className="text-right">
               <h3 className="font-bold text-base text-gray-900 dark:text-gray-100">
-                فہرستِ قرآن مجید (سورتیں و پارے)
+                فہرستِ قرآن مجید
               </h3>
               <p className="text-[11px] text-gray-500 dark:text-gray-400">
                 براہِ راست کسی بھی سورت یا پارے کے آغاز پر جائیں
@@ -57,7 +80,8 @@ export const NavigationModal: React.FC<NavigationModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors cursor-pointer"
+            aria-label="بند کریں"
+            className="m-close rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -67,7 +91,7 @@ export const NavigationModal: React.FC<NavigationModalProps> = ({
         <div className="flex p-2 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-800 gap-2 text-xs">
           <button
             onClick={() => setActiveTab('surahs')}
-            className={`flex-1 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
+            className={`flex-1 min-h-[44px] rounded-xl font-bold transition-all cursor-pointer ${
               activeTab === 'surahs'
                 ? 'bg-emerald-700 text-white shadow-sm'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
@@ -77,13 +101,23 @@ export const NavigationModal: React.FC<NavigationModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('juz')}
-            className={`flex-1 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
+            className={`flex-1 min-h-[44px] rounded-xl font-bold transition-all cursor-pointer ${
               activeTab === 'juz'
                 ? 'bg-emerald-700 text-white shadow-sm'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
             }`}
           >
             پارے (۳۰)
+          </button>
+          <button
+            onClick={() => setActiveTab('page')}
+            className={`flex-1 min-h-[44px] rounded-xl font-bold transition-all cursor-pointer ${
+              activeTab === 'page'
+                ? 'bg-emerald-700 text-white shadow-sm'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+            }`}
+          >
+            صفحہ نمبر
           </button>
         </div>
 
@@ -96,10 +130,10 @@ export const NavigationModal: React.FC<NavigationModalProps> = ({
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="سورت کا نام یا نمبر تلاش کریں..."
+                  placeholder="سورت کا نام یا نمبر لکھیں"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 text-sm bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl border-none focus:ring-2 focus:ring-emerald-500 outline-none placeholder-gray-400 font-sans"
+                  className="w-full pl-9 pr-4 min-h-[44px] text-sm bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl border-none focus:ring-2 focus:ring-emerald-500 outline-none placeholder-gray-400 font-sans"
                 />
               </div>
             </div>
@@ -109,6 +143,7 @@ export const NavigationModal: React.FC<NavigationModalProps> = ({
               {filteredSurahs.map((surah) => (
                 <button
                   key={surah.number}
+                  ref={currentPage >= surah.startPage && currentPage <= surah.endPage ? currentRow : undefined}
                   onClick={() => {
                     onSelectPage(surah.startPage);
                     onClose();
@@ -147,12 +182,50 @@ export const NavigationModal: React.FC<NavigationModalProps> = ({
           </div>
         )}
 
+        {/* Tab 3: go to a page */}
+        {activeTab === 'page' && (
+          <form
+            className="p-5 space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!pageOk) return;
+              onSelectPage(pageNumber);
+              onClose();
+            }}
+          >
+            <label htmlFor="page-jump" className="block text-sm font-semibold text-gray-800 dark:text-gray-200">
+              صفحہ نمبر لکھیں (1 سے 604)
+            </label>
+            <input
+              id="page-jump"
+              autoFocus
+              inputMode="numeric"
+              autoComplete="off"
+              value={pageText}
+              onChange={(e) => setPageText(e.target.value)}
+              placeholder={String(currentPage)}
+              className="w-full h-14 px-4 text-center text-2xl font-bold bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            {pageText !== '' && !pageOk && (
+              <p role="alert" className="text-sm text-red-700 dark:text-red-300">1 سے 604 تک کا نمبر لکھیں۔</p>
+            )}
+            <button
+              type="submit"
+              disabled={!pageOk}
+              className="w-full h-12 rounded-xl bg-emerald-700 text-white font-bold disabled:opacity-40"
+            >
+              صفحہ کھولیں
+            </button>
+          </form>
+        )}
+
         {/* Tab 2: Juz (Paras) List */}
         {activeTab === 'juz' && (
           <div className="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
             {JUZ_DATA.map((juz) => (
               <button
                 key={juz.number}
+                ref={currentPage >= juz.startPage && currentPage <= juz.endPage ? currentRow : undefined}
                 onClick={() => {
                   onSelectPage(juz.startPage);
                   onClose();

@@ -20,6 +20,10 @@ interface QuranPageProps {
   showTajweedColors?: boolean;
   showMarginalVocabulary?: boolean;
   isDualMode?: boolean;
+  /** Only the mushaf page itself */
+  bare?: boolean;
+  /** 1 = fits the screen; larger values widen the page */
+  zoom?: number;
 }
 
 export const QuranPage: React.FC<QuranPageProps> = React.memo(({
@@ -33,6 +37,8 @@ export const QuranPage: React.FC<QuranPageProps> = React.memo(({
   showThematicColors = true,
   showMarginalVocabulary = true,
   isDualMode = false,
+  zoom = 1,
+  bare = false,
 }) => {
   const [isMobileVocabOpen, setIsMobileVocabOpen] = useState(false);
   const fontState = useMushafFont(pageData?.pageNumber ?? pageNumber);
@@ -85,7 +91,8 @@ export const QuranPage: React.FC<QuranPageProps> = React.memo(({
       )}
 
       {/* Madinah Mushaf page */}
-      <div className={`w-full ${isDualMode ? 'max-w-[600px]' : 'max-w-[640px]'} flex flex-col select-none animate-fade-in box-border order-2 min-w-0`}>
+      <div style={{ maxWidth: (isDualMode ? 600 : 640) * zoom }}
+        className={`w-full flex flex-col select-none animate-fade-in box-border order-2 min-w-0`}>
         <article className="mushaf-frame" dir="rtl" aria-label={`صفحہ ${pageNumber}`}>
           <div className="mushaf-frame-inner">
             <div className="mushaf-text">
@@ -122,7 +129,7 @@ export const QuranPage: React.FC<QuranPageProps> = React.memo(({
         </article>
 
         {/* Subjects of this page and the details button, outside the mushaf text */}
-        <div className="flex items-center gap-2 mt-2 px-1" dir="rtl">
+        {!bare && <div className="flex items-center gap-2 mt-2 px-1" dir="rtl">
           <div className="flex-1 min-w-0">
             {showThematicColors && subjects.length > 0 && (
                 <div className="w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-1 sm:gap-2" dir="rtl">
@@ -180,17 +187,17 @@ export const QuranPage: React.FC<QuranPageProps> = React.memo(({
                     e.stopPropagation();
                     onOpenPageDetails();
                   }}
-                  className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 bg-gradient-to-r from-[#b48a3c] to-[#996d2a] hover:from-[#996d2a] hover:to-[#7d561e] text-white rounded-full text-[10px] font-bold shadow-xs transition-all hover:scale-105 active:scale-95 border border-gold-400/50 cursor-pointer"
+                  className="flex items-center gap-1 sm:gap-1.5 px-3 min-h-[44px] sm:min-h-0 sm:py-1 bg-gradient-to-r from-[#8f6a26] to-[#7d561e] hover:from-[#996d2a] hover:to-[#7d561e] text-white rounded-full text-[10px] font-bold shadow-xs transition-all hover:scale-105 active:scale-95 border border-gold-400/50 cursor-pointer"
                   title={`صفحہ ${pageNumber} کے اعداد و شمار اور موضوعات`}
                 >
                   <BarChart2 size={11} className="text-gold-200" />
                   <span>تفصیلات</span>
                 </button>
           )}
-        </div>
+        </div>}
 
         {/* Mobile / Tablet Marginal Vocabulary Collapsible Sheet */}
-        {showMarginalVocabulary && vocabulary.length > 0 && (
+        {!bare && showMarginalVocabulary && vocabulary.length > 0 && (
           <div className={isDualMode ? '' : 'xl:hidden'}>
           <QuranMarginalPanel
             vocabulary={vocabulary}

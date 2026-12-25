@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useModal } from '../services/backStack';
 import {
   X,
   Sparkles,
@@ -28,6 +29,7 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
   onClose,
   onJumpToOccurrence,
 }) => {
+  useModal(!!word, onClose);
   const [occurrencesResult, setOccurrencesResult] = useState<WordOccurrenceResult | null>(null);
   const [loadingOccurrences, setLoadingOccurrences] = useState<boolean>(true);
   const [translation, setTranslation] = useState<WordTranslationResult | null>(null);
@@ -123,8 +125,8 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
   const d = word.diacritics;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-gray-900 border-t sm:border border-emerald-200 dark:border-emerald-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
+    <div onClick={(e) => e.target === e.currentTarget && onClose()} className="m-sheet fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="m-panel bg-white dark:bg-gray-900 border-t sm:border border-emerald-200 dark:border-emerald-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
         {/* Mobile drag handle */}
         <div className="w-12 h-1.5 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mt-3 mb-1 sm:hidden"></div>
 
@@ -133,17 +135,19 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
           <div className="flex items-center gap-2">
             <Sparkles size={18} className="text-gold-500" />
             <span className="font-bold text-sm text-gray-900 dark:text-gray-100">
-              تفصیلِ کلمہ و قرآنی تکرار (Word Analytics)
+              لفظ کی تفصیل
             </span>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
+            aria-label="بند کریں"
+            className="m-close text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
           >
             <X size={18} />
           </button>
         </div>
 
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         {/* Selected Word Hero Card */}
         <div className="px-5 py-3.5 bg-gradient-to-b from-emerald-50/80 to-transparent dark:from-emerald-950/40 text-center border-b border-gray-100 dark:border-gray-800">
           {/* Big Arabic Word */}
@@ -239,10 +243,10 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
         </div>
 
         {/* Tab Switcher: Occurrences (Locations) vs Diacritics/Tajweed */}
-        <div className="flex border-b border-gray-200 dark:border-gray-800 bg-gray-50/90 dark:bg-gray-800/60 p-1.5 gap-1.5">
+        <div className="sticky top-0 z-10 flex border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800 p-1.5 gap-1.5">
           <button
             onClick={() => setActiveTab('occurrences')}
-            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 min-h-[44px] py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'occurrences'
                 ? 'bg-emerald-700 text-white shadow-sm'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
@@ -253,7 +257,7 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
           </button>
           <button
             onClick={() => setActiveTab('details')}
-            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 min-h-[44px] py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'details'
                 ? 'bg-emerald-700 text-white shadow-sm'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
@@ -266,7 +270,7 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
 
         {/* Tab 1: All Quranic Locations (DEFAULT & PRIMARY) */}
         {activeTab === 'occurrences' && (
-          <div className="flex-1 overflow-y-auto p-4 flex flex-col space-y-3">
+          <div className="p-4 flex flex-col space-y-3">
             {/* Quick Distribution Overview */}
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/40">
@@ -292,13 +296,13 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
             {/* Search / Filter Input (if occurrences > 3) */}
             {rawOccurrences.length > 3 && (
               <div className="relative">
-                <Search size={14} className="absolute right-3 top-2.5 text-gray-400" />
+                <Search size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
                   placeholder="سورت، پارہ، یا صفحہ نمبر سے فلٹر کریں..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-3 pr-9 py-1.5 text-xs bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-right font-sans"
+                  className="w-full pl-3 pr-9 min-h-[44px] text-sm bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-right font-sans"
                   dir="rtl"
                 />
               </div>
@@ -398,7 +402,7 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
 
         {/* Tab 2: Word Details & Diacritics */}
         {activeTab === 'details' && (
-          <div className="p-5 overflow-y-auto space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             {/* Quick Metrics Grid */}
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800">
@@ -481,13 +485,14 @@ export const WordDetailsModal: React.FC<WordDetailsModalProps> = ({
           </div>
         )}
 
+        </div>
         {/* Bottom Close Button */}
         <div className="p-3.5 bg-gray-50 dark:bg-gray-800/60 border-t border-gray-100 dark:border-gray-800">
           <button
             onClick={onClose}
-            className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-xl transition-all shadow-sm active:scale-95"
+            className="w-full min-h-[44px] py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-xl transition-all shadow-sm active:scale-95"
           >
-            بند کریں (Dismiss)
+            بند کریں
           </button>
         </div>
       </div>

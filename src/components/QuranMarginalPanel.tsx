@@ -79,7 +79,7 @@ export const QuranMarginalPanel: React.FC<QuranMarginalPanelProps> = ({
         <button
           type="button"
           onClick={onToggleMobile}
-          className="w-full flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-[#b48a3c] via-[#d4af37] to-[#b48a3c] text-white rounded-xl shadow-sm border border-gold-500 text-xs font-bold"
+          className="w-full flex items-center justify-between px-4 min-h-[48px] bg-gradient-to-r from-[#8f6a26] to-[#7d561e] text-white rounded-xl shadow-sm border border-gold-500 text-xs font-bold"
         >
           <div className="flex items-center gap-2">
             <BookMarked size={15} className="text-white drop-shadow" />
@@ -91,7 +91,7 @@ export const QuranMarginalPanel: React.FC<QuranMarginalPanelProps> = ({
         </button>
 
         {isOpenMobile && (
-          <div className="mt-1.5 p-3 bg-white dark:bg-gray-900 rounded-2xl border-2 border-gold-400/40 shadow-lg space-y-2 animate-fade-in max-h-64 overflow-y-auto">
+          <div className="mt-1.5 p-3 bg-white dark:bg-gray-900 rounded-2xl border-2 border-gold-400/40 shadow-lg space-y-2 animate-fade-in">
             {vocabulary.map((item, idx) => (
               <div
                 key={idx}
@@ -109,7 +109,7 @@ export const QuranMarginalPanel: React.FC<QuranMarginalPanelProps> = ({
                   {item.meaningArabic}
                 </div>
                 {item.meaningUrdu && (
-                  <div className="text-[11px] text-gray-600 dark:text-gray-400 font-sans mt-0.5">
+                  <div className="text-sm leading-7 text-gray-700 dark:text-gray-300 font-sans mt-0.5">
                     {item.meaningUrdu}
                   </div>
                 )}

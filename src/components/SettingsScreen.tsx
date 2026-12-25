@@ -70,7 +70,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </h3>
 
           {/* 1. Thematic Colors Toggle */}
-          <div className="flex items-center justify-between py-1">
+          <label className="flex items-center justify-between gap-4 min-h-[56px] cursor-pointer py-1">
             <div>
               <div className="text-xs font-semibold text-gray-800 dark:text-gray-200">
                 موضوعاتی رنگ بندی (Thematic Colors by Subject)
@@ -85,12 +85,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               onChange={(e) =>
                 onUpdateSettings({ ...settings, showThematicColors: e.target.checked })
               }
-              className="w-5 h-5 accent-emerald-600 rounded cursor-pointer"
+              className="w-7 h-7 shrink-0 accent-emerald-600 rounded cursor-pointer"
             />
-          </div>
+          </label>
 
           {/* 2. Tajweed Colors Toggle */}
-          <div className="flex items-center justify-between py-1 pt-2 border-t border-gray-100 dark:border-gray-800">
+          <label className="flex items-center justify-between gap-4 min-h-[56px] cursor-pointer py-1 pt-2 border-t border-gray-100 dark:border-gray-800">
             <div>
               <div className="text-xs font-semibold text-gray-800 dark:text-gray-200">
                 حروف پر تجویدی رنگ (Tajweed Letter Rules)
@@ -105,12 +105,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               onChange={(e) =>
                 onUpdateSettings({ ...settings, showTajweedColors: e.target.checked })
               }
-              className="w-5 h-5 accent-emerald-600 rounded cursor-pointer"
+              className="w-7 h-7 shrink-0 accent-emerald-600 rounded cursor-pointer"
             />
-          </div>
+          </label>
 
           {/* 3. Marginal Vocabulary Toggle */}
-          <div className="flex items-center justify-between py-1 pt-2 border-t border-gray-100 dark:border-gray-800">
+          <label className="flex items-center justify-between gap-4 min-h-[56px] cursor-pointer py-1 pt-2 border-t border-gray-100 dark:border-gray-800">
             <div>
               <div className="text-xs font-semibold text-gray-800 dark:text-gray-200">
                 حاشیہ معانی الکلمات (Marginal Vocabulary)
@@ -125,12 +125,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               onChange={(e) =>
                 onUpdateSettings({ ...settings, showMarginalVocabulary: e.target.checked })
               }
-              className="w-5 h-5 accent-emerald-600 rounded cursor-pointer"
+              className="w-7 h-7 shrink-0 accent-emerald-600 rounded cursor-pointer"
             />
-          </div>
+          </label>
 
           {/* 4. Page Statistics Toggle */}
-          <div className="flex items-center justify-between py-1 pt-2 border-t border-gray-100 dark:border-gray-800">
+          <label className="flex items-center justify-between gap-4 min-h-[56px] cursor-pointer py-1 pt-2 border-t border-gray-100 dark:border-gray-800">
             <div>
               <div className="text-xs font-semibold text-gray-800 dark:text-gray-200">
                 صفحہ کے شماریاتی اعداد و شمار (Show Statistics)
@@ -145,14 +145,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               onChange={(e) =>
                 onUpdateSettings({ ...settings, showPageStatistics: e.target.checked })
               }
-              className="w-5 h-5 accent-emerald-600 rounded cursor-pointer"
+              className="w-7 h-7 shrink-0 accent-emerald-600 rounded cursor-pointer"
             />
-          </div>
+          </label>
 
           <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
             <button
               onClick={onOpenTajweedLegend}
-              className="w-full py-2.5 px-4 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs font-bold flex items-center justify-between transition-colors"
+              className="w-full min-h-[44px] py-2.5 px-4 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs font-bold flex items-center justify-between transition-colors"
             >
               <span>تجویدی رنگوں کی گائیڈ دیکھیں</span>
               <Palette size={16} />

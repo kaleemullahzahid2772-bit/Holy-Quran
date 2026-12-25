@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useBackToClose, useModal } from '../services/backStack';
 import {
   Search,
   X,
@@ -40,6 +41,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onClose,
   onSelectPage,
 }) => {
+  useModal(isOpen, onClose);
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<SearchCategory>('all');
   const [isSearching, setIsSearching] = useState(false);
@@ -59,6 +61,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Focus input when opened
+  useBackToClose(isOpen && !!selectedWordData, () => setSelectedWordData(null));
+
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => {
@@ -128,8 +132,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const hasPageJump = !!searchResult?.pageJump;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm animate-fade-in select-none">
-      <div className="bg-white dark:bg-gray-900 border border-emerald-300 dark:border-emerald-800 rounded-3xl max-w-2xl w-full h-[90vh] max-h-[850px] flex flex-col shadow-2xl overflow-hidden transition-all">
+    <div onClick={(e) => e.target === e.currentTarget && onClose()} className="m-sheet fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm animate-fade-in select-none">
+      <div className="m-panel m-full bg-white dark:bg-gray-900 border border-emerald-300 dark:border-emerald-800 rounded-3xl max-w-2xl w-full h-[90vh] max-h-[850px] flex flex-col shadow-2xl overflow-hidden transition-all">
         
         {/* Top Header */}
         <div className="px-5 py-4 bg-gradient-to-r from-emerald-800 via-emerald-900 to-teal-950 text-white flex items-center justify-between shrink-0 shadow-md">
@@ -139,16 +143,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-base leading-tight font-sans">
-                قرآنی سرچ (Quran Search)
+                قرآن میں تلاش
               </h3>
-              <p className="text-[11px] text-emerald-200/90 font-sans">
+              <p className="hidden sm:block text-[11px] text-emerald-200/90 font-sans">
                 سورتیں، پارے، الفاظ، حروف اور ان کے کل مقامات تلاش کریں
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
+            aria-label="بند کریں"
+            className="m-close text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
             title="بند کریں"
           >
             <X size={20} />
@@ -163,7 +168,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="عربی حرف (مثلاً ث، ق)، کوئی لفظ (مثلاً رحمن، هدى)، سورۃ کا نام یا صفحہ نمبر..."
+              placeholder="لفظ، سورت یا صفحہ نمبر لکھیں"
               className="w-full pl-10 pr-11 py-3 text-sm md:text-base bg-white dark:bg-gray-900 border border-emerald-300/80 dark:border-emerald-700/70 rounded-2xl shadow-inner focus:outline-none focus:ring-2 focus:ring-emerald-500 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 text-right font-sans"
               dir="rtl"
             />
@@ -178,7 +183,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   setSelectedWordData(null);
                   setSelectedLetterStat(null);
                 }}
-                className="absolute left-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1 cursor-pointer"
+                className="m-close absolute left-1 text-gray-500 dark:hover:text-gray-200 cursor-pointer"
+                aria-label="لکھا ہوا مٹائیں"
               >
                 <X size={16} />
               </button>
@@ -188,7 +194,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           {/* Quick Arabic Letter Keyboard / Picker Chips */}
           <div className="mt-3">
             <div className="flex items-center justify-between mb-1.5 px-0.5 text-[11px] font-semibold text-gray-500 dark:text-gray-400">
-              <span>حروفِ تہجی پر کلک کر کے فوری تلاش کریں:</span>
+              <span>یا حرف چنیں:</span>
               <span className="text-[10px] text-emerald-600 dark:text-emerald-400">کل ۲۹ حروف</span>
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
@@ -196,7 +202,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 <button
                   key={item.id}
                   onClick={() => handleQuickLetterClick(item.letter)}
-                  className={`px-2.5 py-1 rounded-lg border font-quran text-sm shrink-0 transition-all cursor-pointer ${
+                  className={`min-w-[44px] h-11 sm:min-w-0 sm:h-auto sm:px-2.5 sm:py-1 rounded-lg border font-quran text-lg sm:text-sm shrink-0 transition-all cursor-pointer ${
                     query === item.letter
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm font-bold scale-105'
                       : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
@@ -210,7 +216,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 <button
                   key={item.id}
                   onClick={() => handleQuickLetterClick(item.letter)}
-                  className={`px-2.5 py-1 rounded-lg border font-quran text-sm shrink-0 transition-all cursor-pointer ${
+                  className={`min-w-[44px] h-11 sm:min-w-0 sm:h-auto sm:px-2.5 sm:py-1 rounded-lg border font-quran text-lg sm:text-sm shrink-0 transition-all cursor-pointer ${
                     query === item.letter
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm font-bold scale-105'
                       : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
@@ -225,10 +231,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
           {/* Category Filter Pills (When search query exists) */}
           {query.trim() && (
-            <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto text-xs">
+            <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto no-scrollbar text-xs">
               <button
                 onClick={() => setActiveCategory('all')}
-                className={`px-3 py-1 rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
+                className={`px-4 min-h-[44px] sm:min-h-[30px] rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
                   activeCategory === 'all'
                     ? 'bg-emerald-700 text-white'
                     : 'bg-gray-200/80 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
@@ -239,7 +245,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {hasLetter && (
                 <button
                   onClick={() => setActiveCategory('letters')}
-                  className={`px-3 py-1 rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
+                  className={`px-4 min-h-[44px] sm:min-h-[30px] rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
                     activeCategory === 'letters'
                       ? 'bg-emerald-700 text-white'
                       : 'bg-gray-200/80 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
@@ -251,7 +257,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {hasWords && (
                 <button
                   onClick={() => setActiveCategory('words')}
-                  className={`px-3 py-1 rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
+                  className={`px-4 min-h-[44px] sm:min-h-[30px] rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
                     activeCategory === 'words'
                       ? 'bg-emerald-700 text-white'
                       : 'bg-gray-200/80 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
@@ -263,7 +269,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {hasSurahs && (
                 <button
                   onClick={() => setActiveCategory('surahs')}
-                  className={`px-3 py-1 rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
+                  className={`px-4 min-h-[44px] sm:min-h-[30px] rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
                     activeCategory === 'surahs'
                       ? 'bg-emerald-700 text-white'
                       : 'bg-gray-200/80 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
@@ -275,7 +281,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {hasJuz && (
                 <button
                   onClick={() => setActiveCategory('juz')}
-                  className={`px-3 py-1 rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
+                  className={`px-4 min-h-[44px] sm:min-h-[30px] rounded-full font-semibold shrink-0 cursor-pointer transition-colors ${
                     activeCategory === 'juz'
                       ? 'bg-emerald-700 text-white'
                       : 'bg-gray-200/80 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
@@ -301,7 +307,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
           {/* 2. Empty Query State (Initial Guide) */}
           {!query.trim() && !isSearching && (
-            <div className="py-8 px-4 text-center space-y-6">
+            <div className="py-4 sm:py-8 sm:px-4 text-center space-y-6">
               <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-700 dark:text-emerald-300">
                 <Sparkles size={32} />
               </div>
@@ -317,14 +323,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {/* Sample Popular Queries */}
               <div className="max-w-lg mx-auto bg-gray-50 dark:bg-gray-800/50 p-4 rounded-2xl border border-gray-200/70 dark:border-gray-700 text-right">
                 <div className="text-xs font-bold text-emerald-800 dark:text-gold-300 mb-2.5">
-                  تجویز کردہ تلاش (Popular Searches):
+                  ان میں سے کوئی آزمائیں:
                 </div>
                 <div className="flex flex-wrap gap-2 justify-end">
                   {['ق', 'ث', 'الله', 'الرحمن', 'يس', 'البقرة', '125', 'سورة الكهف'].map((term) => (
                     <button
                       key={term}
                       onClick={() => setQuery(term)}
-                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 text-xs text-gray-700 dark:text-gray-200 font-medium transition-colors cursor-pointer"
+                      className="px-4 min-h-[44px] sm:min-h-[34px] rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 text-xs text-gray-700 dark:text-gray-200 font-medium transition-colors cursor-pointer"
                     >
                       {term}
                     </button>
@@ -618,7 +624,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 </div>
                 <button
                   onClick={() => setSelectedWordData(null)}
-                  className="p-1.5 text-white/80 hover:text-white rounded-full bg-white/10"
+                  aria-label="بند کریں"
+                  className="m-close text-white/80 hover:text-white bg-white/10"
                 >
                   <X size={18} />
                 </button>

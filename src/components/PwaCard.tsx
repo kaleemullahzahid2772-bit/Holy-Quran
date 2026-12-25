@@ -29,7 +29,7 @@ export const PwaCard: React.FC = () => {
         ) : pwa.canInstall ? (
           <button
             onClick={installApp}
-            className="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition-colors"
+            className="w-full min-h-[44px] py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition-colors"
           >
             ایپ انسٹال کریں
           </button>
@@ -73,7 +73,7 @@ export const PwaCard: React.FC = () => {
         ) : (
           <button
             onClick={pwa.downloading ? stopDownload : downloadMushaf}
-            className="w-full py-2.5 px-4 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs font-bold flex items-center justify-between transition-colors"
+            className="w-full min-h-[44px] py-2.5 px-4 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs font-bold flex items-center justify-between transition-colors"
           >
             <span>{pwa.downloading ? 'روکیں' : saved > 0 ? 'باقی صفحات محفوظ کریں' : 'محفوظ کریں'}</span>
             <Download size={16} />

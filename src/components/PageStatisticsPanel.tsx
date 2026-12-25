@@ -62,14 +62,14 @@ export const PageStatisticsPanel: React.FC<PageStatisticsPanelProps> = ({
       {/* Compact Header Bar */}
       <button
         onClick={onToggle}
-        className="w-full px-4 py-2.5 flex items-center justify-between hover:bg-emerald-50/50 dark:hover:bg-emerald-900/30 transition-colors"
+        className="w-full min-h-[48px] px-4 py-2.5 flex items-center justify-between hover:bg-emerald-50/50 dark:hover:bg-emerald-900/30 transition-colors"
       >
         <div className="flex items-center gap-2">
           <BarChart2 size={16} className="text-emerald-700 dark:text-emerald-400" />
           <span className="text-xs font-bold text-gray-800 dark:text-gray-200">
-            صفحہ {pageNumber} کے حقیقی اعداد و شمار (Page Statistics)
+            صفحہ {pageNumber} کے اعداد و شمار
           </span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-medium">
+          <span className="hidden md:inline text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-medium">
             {statistics.isCalculated ? '✓ مستند و مصدقہ (Authentic Calculated)' : 'Awaiting DB'}
           </span>
         </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Compass, BarChart2, Palette, Sparkles, ChevronRight, Bookmark as BookmarkIcon, Search, Eye } from 'lucide-react';
+import { BookOpen, Compass, BarChart2, Palette, Sparkles, ChevronLeft, Bookmark as BookmarkIcon, Search, Eye } from 'lucide-react';
 import { ReadingProgress, Surah, Juz, Bookmark } from '../types/quran';
 import { SURAHS_DATA } from '../data/surahsData';
 import { JUZ_DATA } from '../data/juzData';
@@ -43,7 +43,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   return (
     <div className="min-h-screen pb-24 bg-gradient-to-b from-emerald-900/10 via-gray-50 to-gray-100 dark:from-emerald-950 dark:via-gray-900 dark:to-gray-950 text-gray-900 dark:text-gray-100 transition-colors">
       {/* Islamic Top Header */}
-      <header className="relative bg-gradient-to-b from-emerald-800 via-emerald-900 to-teal-950 text-white pt-10 pb-16 px-6 rounded-b-[2.5rem] shadow-xl overflow-hidden">
+      <header className="relative bg-gradient-to-b from-emerald-800 via-emerald-900 to-teal-950 text-white pt-6 md:pt-10 pb-14 md:pb-16 px-6 rounded-b-[2.5rem] shadow-xl overflow-hidden">
         {/* Subtle decorative Islamic pattern overlay */}
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fbf9f1_1px,transparent_1px)] [background-size:16px_16px]"></div>
         {/* Top-Center Soft White Radial Glow Effect */}
@@ -73,16 +73,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             className="bg-white/95 dark:bg-gray-900/90 rounded-2xl p-3.5 md:p-4 shadow-lg border-2 border-emerald-400/80 dark:border-emerald-600/70 backdrop-blur-md flex items-center justify-between gap-3 cursor-pointer hover:border-emerald-500 hover:shadow-xl transition-all group"
           >
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-900/70 text-amber-800 dark:text-gold-200">
+              <span className="hidden md:inline text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-900/70 text-amber-800 dark:text-gold-200">
                 سرچ کریں
               </span>
             </div>
             <div className="flex items-center gap-3 text-right">
               <div>
                 <div className="text-sm md:text-base font-bold text-gray-800 dark:text-gray-100 group-hover:text-emerald-700 dark:group-hover:text-gold-300 transition-colors">
-                  قرآنِ مجید میں کوئی حرف، لفظ یا موضوع تلاش کریں...
+                  لفظ، سورت یا صفحہ تلاش کریں
                 </div>
-                <div className="text-[11px] text-gray-500 dark:text-gray-400">
+                <div className="hidden md:block text-[11px] text-gray-500 dark:text-gray-400">
                   فوری لفظی ریسرچ، روٹ ورڈ، آیات و سورتیں (Ctrl + K)
                 </div>
               </div>
@@ -103,7 +103,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-gray-50 mt-1 flex items-center justify-end gap-1.5" dir="rtl">
                 <span className="font-mushaf">{lastSurah.nameArabic}</span>
                 <span className="text-gray-400 font-sans mx-1">•</span>
-                <span className="font-urdu">صفحہ {pageNum}</span>
+                <span className="text-base font-semibold whitespace-nowrap">صفحہ {pageNum}</span>
               </h3>
               <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
                 {lastSurah.nameUrdu} • {lastJuz.nameUrdu}
@@ -112,10 +112,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             <button
               onClick={() => onOpenQuran(pageNum)}
-              className="flex items-center gap-2 bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-medium px-5 py-2.5 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer"
+              className="shrink-0 min-h-[48px] flex items-center gap-2 bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-medium px-5 py-2.5 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer"
             >
               <span>پڑھیں</span>
-              <ChevronRight size={18} />
+              <ChevronLeft size={18} />
             </button>
           </div>
         </section>

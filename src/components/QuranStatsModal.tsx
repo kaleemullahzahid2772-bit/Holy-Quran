@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useModal } from '../services/backStack';
 import {
   X,
   Sparkles,
@@ -23,6 +24,7 @@ interface QuranStatsModalProps {
 }
 
 export const QuranStatsModal: React.FC<QuranStatsModalProps> = ({ isOpen, onClose }) => {
+  useModal(isOpen, onClose);
   const [activeTab, setActiveTab] = useState<'letters' | 'diacritics' | 'general'>('letters');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'default' | 'count-desc'>('default');
@@ -49,9 +51,9 @@ export const QuranStatsModal: React.FC<QuranStatsModalProps> = ({ isOpen, onClos
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-sm animate-fade-in">
+    <div onClick={(e) => e.target === e.currentTarget && onClose()} className="m-sheet fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-sm animate-fade-in">
       <div
-        className="bg-white dark:bg-gray-900 border border-emerald-200/80 dark:border-emerald-800/80 rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden"
+        className="m-panel bg-white dark:bg-gray-900 border border-emerald-200/80 dark:border-emerald-800/80 rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden"
         dir="rtl"
       >
         {/* Header (RTL: Title on Right, Close Button on Left) */}
@@ -75,7 +77,8 @@ export const QuranStatsModal: React.FC<QuranStatsModalProps> = ({ isOpen, onClos
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+            aria-label="بند کریں"
+            className="m-close rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
             title="بند کریں"
           >
             <X size={18} />

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useModal } from '../services/backStack';
 import { X, Palette } from 'lucide-react';
 import { TAJWEED_RULES } from '../data/tajweedLegend';
 
@@ -8,11 +9,12 @@ interface TajweedLegendModalProps {
 }
 
 export const TajweedLegendModal: React.FC<TajweedLegendModalProps> = ({ isOpen, onClose }) => {
+  useModal(isOpen, onClose);
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-gray-900 border border-emerald-200 dark:border-emerald-800 rounded-3xl max-w-md w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl">
+    <div onClick={(e) => e.target === e.currentTarget && onClose()} className="m-sheet fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="m-panel bg-white dark:bg-gray-900 border border-emerald-200 dark:border-emerald-800 rounded-3xl max-w-md w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-emerald-800 to-teal-900 text-white">
           <div className="flex items-center gap-2.5">
@@ -21,12 +23,13 @@ export const TajweedLegendModal: React.FC<TajweedLegendModalProps> = ({ isOpen, 
             </div>
             <div>
               <h3 className="font-bold text-base">تجویدی رنگوں کے اصول</h3>
-              <p className="text-xs text-emerald-200">Tajweed Color Rules (Page 558)</p>
+              <p className="text-xs text-emerald-200">Tajweed Color Rules</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+            aria-label="بند کریں"
+            className="m-close text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors"
           >
             <X size={20} />
           </button>

@@ -23,6 +23,8 @@ import { NavigationModal } from './NavigationModal';
 import { PageDetailsModal } from './PageDetailsModal';
 import { DesktopSidebar } from './DesktopSidebar';
 import { QuranPage } from './QuranPage';
+import { MobileReaderBar, ReaderTip } from './MobileReaderBar';
+import { useBackToClose } from '../services/backStack';
 import { preloadPageFont } from '../services/mushafFont';
 import { QuranPageData, QuranWordData, PageStatistics, Bookmark, AppSettings } from '../types/quran';
 
@@ -33,6 +35,8 @@ interface QuranReaderProps {
   showStatisticsSetting: boolean;
   onOpenSearch?: () => void;
   settings?: AppSettings;
+  /** Full-page reading: the app hides its own bars too */
+  onFullPageChange?: (full: boolean) => void;
 }
 
 export const QuranReader: React.FC<QuranReaderProps> = ({
@@ -42,6 +46,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
   showStatisticsSetting,
   onOpenSearch,
   settings: propSettings,
+  onFullPageChange,
 }) => {
   const settings = propSettings || QuranDataService.getSettings();
   const [zoom, setZoom] = useState<number>(1);
@@ -51,6 +56,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
   const [selectedWord, setSelectedWord] = useState<QuranWordData | null>(null);
   const [isTajweedModalOpen, setIsTajweedModalOpen] = useState<boolean>(false);
   const [isNavModalOpen, setIsNavModalOpen] = useState<boolean>(false);
+  const [navTab, setNavTab] = useState<'surahs' | 'page'>('surahs');
   const [isPageDetailsModalOpen, setIsPageDetailsModalOpen] = useState<boolean>(false);
   
   // Desktop Layout States: View Mode & Sidebar
@@ -93,6 +99,25 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
   }, [isPageDetailsModalOpen, detailsPageNumber]);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const swipeOk = useRef<boolean>(false);
+
+  useBackToClose(distractionFree, () => setDistractionFree(false));
+  useEffect(() => {
+    onFullPageChange?.(distractionFree);
+    return () => onFullPageChange?.(false);
+  }, [distractionFree]);
+
+  // A new page starts from its first line
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (containerRef.current) containerRef.current.scrollLeft = 0;
+  }, [currentPage]);
+
+  const openNav = (tab: 'surahs' | 'page') => {
+    setNavTab(tab);
+    setIsNavModalOpen(true);
+  };
+
   const touchStartX = useRef<number>(0);
   const touchStartY = useRef<number>(0);
 
@@ -269,27 +294,22 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
     setZoom(1);
   };
 
-  // Smooth touch swipe navigation for mobile (Arabic RTL book pagination: swipe right-to-left moves to next page, left-to-right moves to previous page)
+  // Swipe like turning a leaf of a mushaf: finger to the right = next page, to the left = previous page.
+  // Not while the text is enlarged (sideways movement then pans) or pinched.
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches && e.touches[0]) {
-      touchStartX.current = e.touches[0].clientX;
-      touchStartY.current = e.touches[0].clientY;
-    }
+    swipeOk.current = e.touches.length === 1 && zoom <= 1 && (window.visualViewport?.scale ?? 1) < 1.05;
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (e.changedTouches && e.changedTouches[0]) {
-      const diffX = touchStartX.current - e.changedTouches[0].clientX;
-      const diffY = touchStartY.current - e.changedTouches[0].clientY;
-
-      // Minimum swipe threshold 45px and dominant horizontal axis to avoid interference with vertical scrolling
-      if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY) * 1.35) {
-        if (diffX > 0) {
-          goToNextPage();
-        } else {
-          goToPrevPage();
-        }
-      }
+    if (!swipeOk.current || e.touches.length > 0) return;
+    swipeOk.current = false;
+    const moveX = e.changedTouches[0].clientX - touchStartX.current;
+    const moveY = e.changedTouches[0].clientY - touchStartY.current;
+    if (Math.abs(moveX) > 50 && Math.abs(moveX) > Math.abs(moveY) * 1.5) {
+      if (moveX > 0) goToNextPage();
+      else goToPrevPage();
     }
   };
 
@@ -308,17 +328,38 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
   return (
     <div
-      className={`min-h-screen flex flex-col select-none transition-colors duration-300 ${themeBgClasses}`}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
+      className={`min-h-screen flex flex-col select-none transition-colors duration-300 ${themeBgClasses} ${distractionFree ? '' : 'pb-nav md:pb-0'}`}
     >
+      {!distractionFree && (
+        <MobileReaderBar
+          title={surah?.nameArabic || ''}
+          juzNumber={juz?.number}
+          page={currentPage}
+          zoom={zoom}
+          isBookmarked={isBookmarked}
+          onOpenIndex={() => openNav('surahs')}
+          onOpenPageJump={() => openNav('page')}
+          onNext={goToNextPage}
+          onPrev={goToPrevPage}
+          onToggleBookmark={handleToggleBookmark}
+          onZoom={(z) => setZoom(Math.min(2.25, Math.max(1, z)))}
+          onFullPage={() => setDistractionFree(true)}
+          onOpenDetails={() => {
+            setDetailsPageNumber(currentPage);
+            setIsPageDetailsModalOpen(true);
+          }}
+          onOpenTajweed={() => setIsTajweedModalOpen(true)}
+        />
+      )}
+      {!distractionFree && <ReaderTip />}
+
       {/* Top Header Controls (Collapsible in distraction-free mode) */}
       {!distractionFree && (
-        <header className="sticky top-0 z-30 bg-white/95 dark:bg-gray-900/95 border-b border-gray-200/80 dark:border-gray-800/80 backdrop-blur-md px-2 sm:px-3 py-1.5 sm:py-2 shadow-sm w-full max-w-full overflow-hidden">
+        <header className="hidden md:block sticky top-0 z-30 bg-white/95 dark:bg-gray-900/95 border-b border-gray-200/80 dark:border-gray-800/80 backdrop-blur-md px-2 sm:px-3 py-1.5 sm:py-2 shadow-sm w-full max-w-full overflow-hidden">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-1 sm:gap-2">
             {/* Left: Surah & Juz Information */}
             <button
-              onClick={() => setIsNavModalOpen(true)}
+              onClick={() => openNav('surahs')}
               className="flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2.5 py-1 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-right shrink min-w-0"
             >
               <Compass size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -439,32 +480,35 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
       {/* Main Quran Reading Canvas Area */}
       <main
         ref={containerRef}
-        className="flex-1 flex flex-col items-center justify-center p-1 sm:p-3 md:p-4 overflow-x-hidden overflow-y-auto relative w-full max-w-full"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className={`flex-1 flex flex-col justify-center p-1 sm:p-3 md:p-4 overflow-y-hidden relative w-full max-w-full ${
+          zoom > 1 ? 'items-start overflow-x-auto' : 'items-center overflow-x-hidden'
+        }`}
       >
         {/* Floating Distraction-Free Exit Button */}
         {distractionFree && (
           <button
             onClick={() => setDistractionFree(false)}
-            className="fixed top-4 right-4 z-40 p-2.5 bg-black/60 hover:bg-black/80 text-white rounded-full backdrop-blur-md transition-all shadow-lg animate-fade-in"
+            className="fixed bottom-safe md:bottom-auto md:top-4 right-4 z-40 h-11 px-4 flex items-center gap-2 text-sm font-semibold bg-black/70 hover:bg-black/80 text-white rounded-full transition-all shadow-lg animate-fade-in"
             title="کنٹرولز دکھائیں"
           >
             <Minimize2 size={18} />
+            <span>واپس</span>
           </button>
         )}
 
         {/* Floating Page Number indicator in Distraction-free */}
         {distractionFree && (
-          <div className="fixed top-4 left-4 z-40 px-3 py-1 bg-black/60 text-white text-xs font-bold rounded-full backdrop-blur-md pointer-events-none font-sans">
+          <div className="fixed bottom-safe md:bottom-auto md:top-4 left-4 z-40 h-11 flex items-center px-4 bg-black/70 text-white text-sm font-bold rounded-full backdrop-blur-md pointer-events-none font-sans">
             صفحہ {currentPage}
           </div>
         )}
 
         {/* Quran Reading Container with Zoom */}
         <div
-          className={`w-full ${
-            viewMode === 'dual' ? 'max-w-[1580px]' : 'max-w-[780px]'
-          } mx-auto transition-transform duration-200`}
-          style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
+          className="mx-auto shrink-0"
+          style={{ width: `${zoom * 100}%`, maxWidth: (viewMode === 'dual' ? 1580 : 780) * zoom }}
         >
           {loadingPage ? (
             <div className="flex flex-col items-center justify-center min-h-[500px] p-8 text-gray-400 animate-pulse">
@@ -485,7 +529,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                 dir="rtl"
               >
                 {/* Right Page (Earlier Page in RTL, e.g. Page 2) */}
-                <div className="w-full lg:flex-1 max-w-[600px] flex flex-col">
+                <div className="w-full lg:flex-1 flex flex-col" style={{ maxWidth: 600 * zoom }}>
                   <QuranPage
                     pageData={pageData}
                     pageNumber={rightPageNumber}
@@ -501,6 +545,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                     showTajweedColors={settings.showTajweedColors ?? true}
                     showMarginalVocabulary={settings.showMarginalVocabulary ?? true}
                     isDualMode={true}
+                    zoom={zoom}
                   />
                 </div>
 
@@ -513,7 +558,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
                 {/* Left Page (Next Page in RTL, e.g. Page 3) */}
                 {leftPageNumber && (
-                  <div className="w-full lg:flex-1 max-w-[600px] flex flex-col">
+                  <div className="w-full lg:flex-1 flex flex-col" style={{ maxWidth: 600 * zoom }}>
                     <QuranPage
                       pageData={leftPageData}
                       pageNumber={leftPageNumber}
@@ -529,6 +574,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                       showTajweedColors={settings.showTajweedColors ?? true}
                       showMarginalVocabulary={settings.showMarginalVocabulary ?? true}
                       isDualMode={true}
+                    zoom={zoom}
                     />
                   </div>
                 )}
@@ -550,6 +596,8 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                 showTajweedColors={settings.showTajweedColors ?? true}
                 showMarginalVocabulary={settings.showMarginalVocabulary ?? true}
                 isDualMode={false}
+                zoom={zoom}
+                bare={distractionFree}
               />
             )
           ) : (
@@ -559,8 +607,8 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
       </main>
 
       {/* Page Statistics Drawer */}
-      {(showStatisticsSetting || showStatisticsPanel) && statistics && (
-        <div className="sticky bottom-0 z-30">
+      {!distractionFree && (showStatisticsSetting || showStatisticsPanel) && statistics && (
+        <div className="md:sticky md:bottom-0 z-30">
           <PageStatisticsPanel
             statistics={statistics}
             isOpen={showStatisticsPanel}
@@ -602,6 +650,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
         isOpen={isNavModalOpen}
         onClose={() => setIsNavModalOpen(false)}
         onSelectPage={(p) => onPageChange(p)}
+        initialTab={navTab}
         currentPage={currentPage}
       />
 

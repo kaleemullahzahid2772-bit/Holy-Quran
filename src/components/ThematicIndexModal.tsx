@@ -1,8 +1,18 @@
 import React, { useState } from 'react';
+import { useModal } from '../services/backStack';
 import { X, Search, Eye, BookOpen, Layers } from 'lucide-react';
 import { SURAHS_DATA } from '../data/surahsData';
+import PAGE_STARTS from '../data/pageStarts.json';
 import { THEMATIC_SUBJECTS_LIST, THEMATIC_PASSAGES } from '../data/quranThematicData';
 import { ThematicSubjectId } from '../types/quran';
+
+/** Page on which a verse begins. Each entry is the first verse beginning on that page (surah * 1000 + ayah). */
+function pageOfVerse(surah: number, ayah: number): number {
+  const key = surah * 1000 + ayah;
+  let page = 1;
+  while (page < PAGE_STARTS.length && PAGE_STARTS[page] <= key) page++;
+  return page;
+}
 
 interface ThematicIndexModalProps {
   isOpen: boolean;
@@ -15,6 +25,7 @@ export const ThematicIndexModal: React.FC<ThematicIndexModalProps> = ({
   onClose,
   onSelectPage,
 }) => {
+  useModal(isOpen, onClose);
   const [selectedThemeId, setSelectedThemeId] = useState<ThematicSubjectId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -38,8 +49,8 @@ export const ThematicIndexModal: React.FC<ThematicIndexModalProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in select-none" dir="rtl">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 flex flex-col max-h-[85vh] overflow-hidden">
+    <div onClick={(e) => e.target === e.currentTarget && onClose()} className="m-sheet fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in select-none" dir="rtl">
+      <div className="m-panel bg-white dark:bg-gray-900 w-full max-w-lg rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 flex flex-col max-h-[85vh] overflow-hidden">
         
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
@@ -49,7 +60,7 @@ export const ThematicIndexModal: React.FC<ThematicIndexModalProps> = ({
             </div>
             <div className="text-right">
               <h3 className="font-bold text-base text-gray-900 dark:text-gray-100">
-                موضوعاتی انڈیکس (Thematic Index)
+                موضوعاتی انڈیکس
               </h3>
               <p className="text-[11px] text-gray-500 dark:text-gray-400">
                 قرآن مجید کے ۷ موضوعاتی رنگ اور ان کے تحت آیات کی فہرست
@@ -58,7 +69,8 @@ export const ThematicIndexModal: React.FC<ThematicIndexModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors cursor-pointer"
+            aria-label="بند کریں"
+            className="m-close rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -70,19 +82,19 @@ export const ThematicIndexModal: React.FC<ThematicIndexModalProps> = ({
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
-              placeholder="موضوع، آیت کا مضمون یا سورت تلاش کریں..."
+              placeholder="موضوع یا سورت لکھیں"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl border-none focus:ring-2 focus:ring-purple-500 outline-none placeholder-gray-400 font-sans"
+              className="w-full pl-9 pr-4 min-h-[44px] text-sm bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl border-none focus:ring-2 focus:ring-purple-500 outline-none placeholder-gray-400 font-sans"
             />
           </div>
         </div>
 
         {/* Thematic Category Chips */}
-        <div className="p-2.5 bg-gray-50 dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800 flex gap-1.5 overflow-x-auto scrollbar-none">
+        <div className="p-2.5 bg-gray-50 dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800 shrink-0 flex gap-2 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setSelectedThemeId('all')}
-            className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${
+            className={`px-4 min-h-[44px] sm:min-h-[32px] rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${
               selectedThemeId === 'all'
                 ? 'bg-purple-800 text-white shadow-sm'
                 : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700'
@@ -101,7 +113,7 @@ export const ThematicIndexModal: React.FC<ThematicIndexModalProps> = ({
                   backgroundColor: isSelected ? theme.badgeBg : undefined,
                   color: isSelected ? '#ffffff' : undefined,
                 }}
-                className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${
+                className={`px-4 min-h-[44px] sm:min-h-[32px] rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${
                   isSelected
                     ? 'shadow-sm'
                     : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-100'
@@ -123,7 +135,7 @@ export const ThematicIndexModal: React.FC<ThematicIndexModalProps> = ({
             filteredPassages.map((p, idx) => {
               const surah = SURAHS_DATA.find((s) => s.number === p.surah);
               const themeMeta = THEMATIC_SUBJECTS_LIST.find((t) => t.id === p.subjectId);
-              const targetPage = surah ? surah.startPage : 1;
+              const targetPage = pageOfVerse(p.surah, p.fromAyah);
 
               return (
                 <button

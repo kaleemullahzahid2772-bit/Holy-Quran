@@ -1,4 +1,5 @@
 import React from 'react';
+import { useModal } from '../services/backStack';
 import {
   X,
   BarChart2,
@@ -27,6 +28,7 @@ export const PageDetailsModal: React.FC<PageDetailsModalProps> = ({
   surah,
   juz,
 }) => {
+  useModal(isOpen && !!statistics, onClose);
   if (!isOpen || !statistics) return null;
 
   const sAny = statistics as any;
@@ -53,8 +55,8 @@ export const PageDetailsModal: React.FC<PageDetailsModalProps> = ({
   const totalTanween = countFathatan + countKasratan + countDammatan;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white dark:bg-gray-900 border-t sm:border border-emerald-200 dark:border-emerald-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
+    <div onClick={(e) => e.target === e.currentTarget && onClose()} className="m-sheet fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="m-panel bg-white dark:bg-gray-900 border-t sm:border border-emerald-200 dark:border-emerald-800 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
         {/* Mobile drag handle */}
         <div className="w-12 h-1.5 bg-gray-300 dark:bg-gray-700 rounded-full mx-auto mt-3 mb-1 sm:hidden"></div>
 
@@ -75,7 +77,8 @@ export const PageDetailsModal: React.FC<PageDetailsModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
+            aria-label="بند کریں"
+            className="m-close text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors"
           >
             <X size={18} />
           </button>
@@ -136,7 +139,7 @@ export const PageDetailsModal: React.FC<PageDetailsModalProps> = ({
               <span className="text-[10px] text-gray-400 font-sans">اس صفحہ پر کل تعداد</span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {/* Zabar (Fatha) */}
               <div className="p-2.5 rounded-xl bg-white dark:bg-gray-800 border border-emerald-100 dark:border-emerald-900/40 flex items-center justify-between">
                 <div className="text-right">
@@ -277,7 +280,7 @@ export const PageDetailsModal: React.FC<PageDetailsModalProps> = ({
             </div>
 
             {/* Standing marks row */}
-            <div className="grid grid-cols-3 gap-2.5 mt-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-2.5">
               <div className="p-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 text-center">
                 <div className="text-[10px] text-gray-500">کھڑی زبر (ـٰ)</div>
                 <div className="text-sm font-bold text-gray-800 dark:text-gray-200 mt-0.5 font-sans">
@@ -348,7 +351,7 @@ export const PageDetailsModal: React.FC<PageDetailsModalProps> = ({
             onClick={onClose}
             className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-xl transition-all shadow-sm active:scale-95"
           >
-            بند کریں (Dismiss)
+            بند کریں
           </button>
         </div>
       </div>

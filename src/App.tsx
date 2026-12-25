@@ -11,6 +11,7 @@ import { TajweedLegendModal } from './components/TajweedLegendModal';
 import { QuranStatsModal } from './components/QuranStatsModal';
 import { SearchModal } from './components/SearchModal';
 import { QuranDataService } from './database/quranDataService';
+import { useBackToClose } from './services/backStack';
 import { PwaNotice } from './components/PwaNotice';
 import { AppSettings, Bookmark, ReadingProgress } from './types/quran';
 
@@ -39,12 +40,16 @@ export function App() {
   const [settings, setSettings] = useState<AppSettings>(QuranDataService.getSettings());
   const [bookmarks, setBookmarks] = useState<Bookmark[]>(QuranDataService.getBookmarks());
   
+  const [fullPage, setFullPage] = useState(false);
   const [isNavModalOpen, setIsNavModalOpen] = useState(false);
   const [navInitialTab, setNavInitialTab] = useState<'surahs' | 'juz'>('surahs');
   const [isThematicModalOpen, setIsThematicModalOpen] = useState(false);
   const [isTajweedModalOpen, setIsTajweedModalOpen] = useState(false);
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+
+  // Back returns to the home screen before it leaves the app
+  useBackToClose(activeTab !== 'home', () => setActiveTab('home'));
 
   // Global Ctrl+K / / shortcut to open search
   useEffect(() => {
@@ -70,6 +75,10 @@ export function App() {
       document.documentElement.classList.remove('dark');
     }
   }, [settings.theme]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeTab]);
 
   // Handle Page Change
   const handlePageChange = (newPage: number) => {
@@ -150,6 +159,7 @@ export function App() {
           showStatisticsSetting={settings.showPageStatistics}
           onOpenSearch={() => setIsSearchModalOpen(true)}
           settings={settings}
+          onFullPageChange={setFullPage}
         />
       )}
 
@@ -215,7 +225,7 @@ export function App() {
       <PwaNotice showInstall={activeTab === 'home'} />
 
       {/* Bottom Navigation (Always accessible unless distraction-free in Quran reader) */}
-      <BottomNav
+      {!fullPage && <BottomNav
         activeTab={activeTab}
         setActiveTab={(tab) => {
           setActiveTab(tab);
@@ -224,7 +234,7 @@ export function App() {
           }
         }}
         onOpenSearch={() => setIsSearchModalOpen(true)}
-      />
+      />}
     </div>
   );
 }
